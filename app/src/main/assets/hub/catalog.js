@@ -14,4 +14,10 @@ window.NESHUB_CATALOG = {
     controls: { pl: "Krzyżak ruch, A strzał, B skok, X zmiana broni, L/R i Y przegląd broni na pasku, SELECT mapa. START pauza.",
                 en: "D-pad moves, A fires, B jumps, X switches weapon, L/R and Y page through the weapons on the bar, SELECT shows the map. START pauses." },
     tags: ["noSlowdown"], mods: ["energy", "invincible", "infiniteAmmo"] },
+  stargate: { title: "Stargate", year: 1995, by: "Acclaim", labelBg: "#000000",
+    desc: { pl: "Pułkownik Jack O'Neil przechodzi przez Gwiezdne Wrota na pustynną planetę Abydos, gdzie bóg Ra trzyma ludzi w niewoli. Burza piaskowa rozdziela go z oddziałem i dalej walczy sam z wojownikami Ra, misja po misji.",
+            en: "Colonel Jack O'Neil steps through the Stargate onto Abydos, a desert planet where the god Ra keeps people enslaved. A sandstorm separates him from his squad, and he fights Ra's warriors alone, mission by mission." },
+    controls: { pl: "Krzyżak ruch, Y strzał (długi ogień przegrzewa broń), X granat, B skok, SELECT ekran misji. START pauza.",
+                en: "D-pad moves, Y fires (long bursts overheat the gun), X throws a grenade, B jumps, SELECT shows the mission screen. START pauses." },
+    tags: ["noSlowdown"], mods: ["lives", "grenades", "invincible", "infiniteLives", "infiniteGrenades", "noOverheat"] },
 };
