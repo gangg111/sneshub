@@ -32,4 +32,10 @@ window.NESHUB_CATALOG = {
     controls: { pl: "Krzyżak ruch, B skok. START pauza.",
                 en: "D-pad moves, B jumps. START pauses." },
     tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives"] },
+  mask: { title: "The Mask", year: 1995, by: "Black Pearl / THQ", shell: "#5aa02c", labelBg: "#000000",
+    desc: { pl: "Stanley Ipkiss zakłada maskę Lokiego i jako Maska wyrusza na ulice Edge City. Skacze po piętrach kamienicy, a moc maski zasila jego zwariowane sztuczki, takie jak trąba powietrzna.",
+            en: "Stanley Ipkiss puts on Loki's mask and hits the streets of Edge City as The Mask. He jumps from floor to floor through the apartment block, and the mask's power fuels his wacky tricks, such as the tornado spin." },
+    controls: { pl: "Krzyżak ruch, B skok, A trąba powietrzna, X atak (oba zużywają moc maski). START pauza.",
+                en: "D-pad moves, B jumps, A does the tornado spin, X attacks (both use mask power). START pauses." },
+    tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives", "infinitePower"] },
 };
