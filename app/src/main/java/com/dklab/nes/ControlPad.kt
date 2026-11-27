@@ -97,18 +97,19 @@ data class PadLayout(
     @JvmField val ffS: Float = 1f,
     @JvmField val rewS: Float = 1f,
     /** SNES: X (top) and Y (left) of the face diamond (A right, B bottom above), and the
-     *  shoulder buttons -- L moves with the D-pad, R with the face buttons. */
+     *  shoulder buttons: two arcs around the diamond's plate (R over it, L on its left),
+     *  centred on the plate, [arcR] the middle of the band, [arcW] its thickness. */
     @JvmField val xCx: Float = -1e6f,
     @JvmField val xCy: Float = -1e6f,
     @JvmField val yCx: Float = -1e6f,
     @JvmField val yCy: Float = -1e6f,
-    @JvmField val lCx: Float = -1e6f,
-    @JvmField val lCy: Float = -1e6f,
-    @JvmField val rCx: Float = -1e6f,
-    @JvmField val rCy: Float = -1e6f,
-    @JvmField val shHalfW: Float = 0f,
-    @JvmField val shHalfH: Float = 0f,
-)
+    @JvmField val arcR: Float = 0f,
+    @JvmField val arcW: Float = 0f,
+) {
+    /** Centre of the face diamond and its plate. */
+    val faceCx: Float get() = (aCx + yCx) / 2
+    val faceCy: Float get() = (xCy + bCy) / 2
+}
 
 /** Pure layout-editor geometry (no View): moving/scaling groups and their bounds. */
 /** Plain rectangle (android.graphics.RectF is a stub off-device, this runs in tests). */
@@ -128,7 +129,7 @@ object PadEdit {
             fun my(y: Float) = b.dpadCy + t.dy * d + (y - b.dpadCy) * t.scale
             l = l.copy(dpadCx = mx(b.dpadCx), dpadCy = my(b.dpadCy),
                 dpadRadius = b.dpadRadius * t.scale, dpadHitRadius = b.dpadHitRadius * t.scale,
-                dpadDeadZone = b.dpadDeadZone * t.scale, lCx = mx(b.lCx), lCy = my(b.lCy))
+                dpadDeadZone = b.dpadDeadZone * t.scale)
         }
         tfs.getValue(PadGroup.AB).let { t ->
             // the diamond scales about its centre (between Y and A, X and B)
@@ -136,8 +137,8 @@ object PadEdit {
             fun mx(x: Float) = gx + t.dx * d + (x - gx) * t.scale
             fun my(y: Float) = gy + t.dy * d + (y - gy) * t.scale
             l = l.copy(aCx = mx(b.aCx), aCy = my(b.aCy), bCx = mx(b.bCx), bCy = my(b.bCy),
-                xCx = mx(b.xCx), xCy = my(b.xCy), yCx = mx(b.yCx), yCy = my(b.yCy), rCx = mx(b.rCx), rCy = my(b.rCy),
-                faceRadius = b.faceRadius * t.scale, faceHitRadius = b.faceHitRadius * t.scale)
+                xCx = mx(b.xCx), xCy = my(b.xCy), yCx = mx(b.yCx), yCy = my(b.yCy),
+                arcR = b.arcR * t.scale, arcW = b.arcW * t.scale, faceRadius = b.faceRadius * t.scale, faceHitRadius = b.faceHitRadius * t.scale)
         }
         tfs.getValue(PadGroup.SELSTART).let { t ->
             val gx = (b.selectCx + b.startCx) / 2
@@ -159,9 +160,9 @@ object PadEdit {
     }
 
     private fun shift(l: PadLayout, g: PadGroup, sx: Float, sy: Float): PadLayout = when (g) {
-        PadGroup.DPAD -> l.copy(dpadCx = l.dpadCx + sx, dpadCy = l.dpadCy + sy, lCx = l.lCx + sx, lCy = l.lCy + sy)
+        PadGroup.DPAD -> l.copy(dpadCx = l.dpadCx + sx, dpadCy = l.dpadCy + sy)
         PadGroup.AB -> l.copy(aCx = l.aCx + sx, bCx = l.bCx + sx, aCy = l.aCy + sy, bCy = l.bCy + sy,
-            xCx = l.xCx + sx, xCy = l.xCy + sy, yCx = l.yCx + sx, yCy = l.yCy + sy, rCx = l.rCx + sx, rCy = l.rCy + sy)
+            xCx = l.xCx + sx, xCy = l.xCy + sy, yCx = l.yCx + sx, yCy = l.yCy + sy)
         PadGroup.SELSTART -> l.copy(selectCx = l.selectCx + sx, startCx = l.startCx + sx, pillCy = l.pillCy + sy)
         PadGroup.REW -> l.copy(rewCx = l.rewCx + sx, rewCy = l.rewCy + sy)
         PadGroup.FF -> l.copy(ffCx = l.ffCx + sx, ffCy = l.ffCy + sy)
@@ -170,12 +171,19 @@ object PadEdit {
 
     /** Everything a group draws (housings, labels), for picking, outlines and clamping. */
     fun bounds(l: PadLayout, g: PadGroup): Box = when (g) {
-        PadGroup.DPAD -> Box(min(l.dpadCx - l.dpadRadius, l.lCx - l.shHalfW * 1.2f), min(l.dpadCy - l.dpadRadius, l.lCy - l.shHalfH * 1.4f),
-            max(l.dpadCx + l.dpadRadius, l.lCx + l.shHalfW * 1.2f), l.dpadCy + l.dpadRadius)
+        PadGroup.DPAD -> Box(l.dpadCx - l.dpadRadius, l.dpadCy - l.dpadRadius, l.dpadCx + l.dpadRadius, l.dpadCy + l.dpadRadius)
         PadGroup.AB -> {
             val r = l.faceRadius * 1.25f   // the plate reaches past the buttons
-            Box(min(l.yCx - r, l.rCx - l.shHalfW * 1.2f), min(l.xCy - r, l.rCy - l.shHalfH * 1.4f),
-                max(l.aCx + r, l.rCx + l.shHalfW * 1.2f), l.bCy + r)
+            var x0 = l.yCx - r; var y0 = l.xCy - r; var x1 = l.aCx + r; var y1 = l.bCy + r
+            // the shoulder arcs, sampled along their outer edge
+            val ro = l.arcR + l.arcW / 2
+            for ((from, sweep) in listOf(PadGeometry.L_FROM to PadGeometry.L_SWEEP, PadGeometry.R_FROM to PadGeometry.R_SWEEP))
+                for (k in 0..8) {
+                    val a = Math.toRadians((from + sweep * k / 8f).toDouble())
+                    val px = l.faceCx + ro * cos(a).toFloat(); val py = l.faceCy + ro * sin(a).toFloat()
+                    x0 = min(x0, px); y0 = min(y0, py); x1 = max(x1, px); y1 = max(y1, py)
+                }
+            Box(x0, y0, x1, y1)
         }
         PadGroup.SELSTART -> {
             val pad = l.pillHalfH * 0.55f
@@ -206,6 +214,13 @@ class GroupTf(var dx: Float = 0f, var dy: Float = 0f, var scale: Float = 1f)
  * (see the harness in the task write-up) instead of only being testable on-device.
  */
 object PadGeometry {
+    /** Shoulder arcs around the face plate, canvas degrees (0 = right, 90 = down):
+     *  L on the left of the plate, R over it, towards its left (the screen edge is right). */
+    const val L_FROM = 148f
+    const val L_SWEEP = 64f
+    const val R_FROM = -128f
+    const val R_SWEEP = 70f
+
 
     /**
      * Half-width of a cardinal sector, in degrees. The eight sectors tile the circle
@@ -270,10 +285,6 @@ object PadGeometry {
         face(l.aCx, l.aCy, GbButtons.A); face(l.bCx, l.bCy, GbButtons.B)
         face(l.xCx, l.xCy, GbButtons.X); face(l.yCx, l.yCy, GbButtons.Y)
         if (best != 0) return best
-        fun shoulder(cx: Float, cy: Float) = abs(x - cx) <= l.shHalfW + l.pillHitPad && abs(y - cy) <= l.shHalfH + l.pillHitPad
-        if (shoulder(l.lCx, l.lCy)) return GbButtons.L
-        if (shoulder(l.rCx, l.rCy)) return GbButtons.R
-
         fun top(cx: Float, cy: Float, s: Float) =
             abs(y - cy) <= l.topHalfH * s + l.pillHitPad && abs(x - cx) <= l.topHalfW * s + l.pillHitPad
         if (top(l.menuCx, l.menuCy, l.menuS)) return GbButtons.MENU
@@ -285,6 +296,19 @@ object PadGeometry {
             if (abs(x - l.selectCx) <= padX) return GbButtons.SELECT
             if (abs(x - l.startCx) <= padX) return GbButtons.START
         }
+        // after SELECT/START: on a narrow screen their slack reaches under the L arc
+        // shoulder arcs: inside the band (plus the usual slack) and within its angles (+8 deg)
+        val dr = hypot(x - l.faceCx, y - l.faceCy) - l.arcR
+        if (abs(dr) <= l.arcW / 2 + l.pillHitPad) {
+            val ang = Math.toDegrees(atan2((y - l.faceCy).toDouble(), (x - l.faceCx).toDouble())).toFloat()
+            fun within(from: Float, sweep: Float): Boolean {
+                val rel = ((ang - from) % 360f + 360f) % 360f
+                return rel <= sweep + 8f || rel >= 352f
+            }
+            if (within(PadGeometry.L_FROM, PadGeometry.L_SWEEP)) return GbButtons.L
+            if (within(PadGeometry.R_FROM, PadGeometry.R_SWEEP)) return GbButtons.R
+        }
+
         return 0
     }
 
@@ -324,16 +348,14 @@ object PadGeometry {
         val bCx = pairCx; val bCy = pairCy + spread
         val xCx = pairCx; val xCy = pairCy - spread
         val yCx = pairCx - spread; val yCy = pairCy
-        // shoulders: L over the D-pad, R over the diamond
-        val shHalfW = faceRadius * 1.6f
-        val shHalfH = faceRadius * 0.55f
-        val lCy = dpadCy - dpadRadius * 1.15f - shHalfH * 2.4f
-        val rCy = xCy - faceRadius * 1.3f - shHalfH * 2.4f
+        // shoulders: arcs around the plate (radius spread + 1.25 r), a small gap off it
+        val arcW = faceRadius * 0.9f
+        val arcR = spread + faceRadius * 1.25f + faceRadius * 0.35f + arcW / 2
 
         // START/SELECT go in the free band between the two thumb clusters, so they can
         // never end up underneath the D-pad's (deliberately oversized) hit circle.
         val bandL = dpadCx + dpadHit + dp(4f)
-        val bandR = yCx - faceHit - dp(4f)
+        val bandR = pairCx - arcR - arcW / 2 - dp(4f)   // left of the L arc
         val bandC = (bandL + bandR) * 0.5f
         val pillHalfW = max(dp(14f), min(dp(30f), (bandR - bandL) * 0.21f))
         val pillHalfH = dp(9f)
@@ -354,8 +376,7 @@ object PadGeometry {
             aCx = aCx, aCy = aCy,
             bCx = bCx, bCy = bCy,
             xCx = xCx, xCy = xCy, yCx = yCx, yCy = yCy,
-            lCx = dpadCx, lCy = lCy, rCx = pairCx, rCy = rCy,
-            shHalfW = shHalfW, shHalfH = shHalfH,
+            arcR = arcR, arcW = arcW,
             faceRadius = faceRadius,
             faceHitRadius = faceHit,
             selectCx = selCx,
@@ -813,8 +834,8 @@ class ControlPad @JvmOverloads constructor(
         val save = canvas.saveLayerAlpha(0f, 0f, width.toFloat(), height.toFloat(), overlayAlpha)
         if (!aimMode) {
             drawDpad(canvas, l)
-            drawShoulder(canvas, l.lCx, l.lCy, l, "L", down(GbButtons.L))
-            drawShoulder(canvas, l.rCx, l.rCy, l, "R", down(GbButtons.R))
+            drawShoulder(canvas, l, PadGeometry.L_FROM, PadGeometry.L_SWEEP, "L", down(GbButtons.L))
+            drawShoulder(canvas, l, PadGeometry.R_FROM, PadGeometry.R_SWEEP, "R", down(GbButtons.R))
             // one round grey plate under the diamond, as on the SNES pad
             drawPlate(canvas, (l.aCx + l.yCx) / 2, (l.xCy + l.bCy) / 2, (l.aCx - l.yCx) / 2 + l.faceRadius * 1.25f)
             drawFace(canvas, l.xCx, l.xCy, l.faceRadius, "X", down(GbButtons.X), COLOR_X)
@@ -919,18 +940,21 @@ class ControlPad @JvmOverloads constructor(
         canvas.drawText(text, cx, cy + sink - (label.ascent() + label.descent()) * 0.5f, label)
     }
 
-    /** Shoulder button: a grey rounded bar with its letter. */
-    private fun drawShoulder(canvas: Canvas, cx: Float, cy: Float, l: PadLayout, text: String, pressed: Boolean) {
-        val hw = l.shHalfW; val hh = l.shHalfH
-        rect.set(cx - hw, cy - hh, cx + hw, cy + hh)
-        fill.color = if (pressed) COLOR_CROSS_LIT else COLOR_SHOULDER
-        canvas.drawRoundRect(rect, hh, hh, fill)
-        stroke.color = COLOR_INK
-        stroke.strokeWidth = max(1f, hh * 0.14f)
-        canvas.drawRoundRect(rect, hh, hh, stroke)
+    private val arcPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+
+    /** Shoulder button: a grey arc around the plate, round ends, its letter at the middle. */
+    private fun drawShoulder(canvas: Canvas, l: PadLayout, from: Float, sweep: Float, text: String, pressed: Boolean) {
+        val cx = l.faceCx; val cy = l.faceCy; val r = l.arcR
+        rect.set(cx - r, cy - r, cx + r, cy + r)
+        val arc = arcPaint
+        arc.color = COLOR_INK; arc.strokeWidth = l.arcW + max(2f, l.arcW * 0.16f)   // outline
+        canvas.drawArc(rect, from, sweep, false, arc)
+        arc.color = if (pressed) COLOR_CROSS_LIT else COLOR_SHOULDER; arc.strokeWidth = l.arcW
+        canvas.drawArc(rect, from, sweep, false, arc)
+        val mid = Math.toRadians((from + sweep / 2).toDouble())
         label.color = COLOR_INK
-        label.textSize = hh * 1.3f
-        canvas.drawText(text, cx, cy - (label.ascent() + label.descent()) * 0.5f, label)
+        label.textSize = l.arcW * 0.7f
+        canvas.drawText(text, cx + r * cos(mid).toFloat(), cy + r * sin(mid).toFloat() - (label.ascent() + label.descent()) * 0.5f, label)
     }
 
     private fun darker(c: Int, k: Float): Int {
