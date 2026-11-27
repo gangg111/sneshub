@@ -1,20 +1,17 @@
 /* The hub's cartridge art on a PC, exactly as the app makes it (ArtGen.kt): runs a ROM
  * with an input script and writes frames [from, to) as raw RGB (256x224x3 each).
- *   artgen rom.nes "<script>" from to out.raw [every]
+ *   artgen rom.sfc "<script>" from to out.raw [every]
  * Script: comma-separated "buttons:frames", buttons as a hex mask of GBC_BUTTON_* (1 A,
- * 2 B, 4 SELECT, 8 START, 10 RIGHT, 20 LEFT, 40 UP, 80 DOWN; as tools/fm2play's BOTPAD);
+ * 2 B, 4 SELECT, 8 START, 10 RIGHT, 20 LEFT, 40 UP, 80 DOWN, 400 X, 800 Y, 1000 L, 2000 R);
  * a segment starting with '*' begins the part that repeats forever. The game module is
  * picked by the ROM's signature, as in the app.
  * Build (hub objects from tools/build_native.sh):
- *   clang -O2 -DGBC_HOST_TEST -DNES_HUB -Iapp/src/main/cpp -I$FCEU/src/drivers/libretro/libretro-common/include \
- *     -o tools/artgen tools/artgen.c app/src/main/cpp/nes_core.c tools/.hub/hub_games.c tools/.hub/*.o \
- *     -Wl,--whole-archive tools/libfceumm.a -Wl,--no-whole-archive -lm */
+ *   tools/build_native.sh tools */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "gbcplayer.h"
 const char* hub_detect(const uint8_t* rom, size_t size);
-int nestest_b_reads;
 
 typedef struct { int n; uint32_t b; } Seg;
 static Seg seg[256]; static int nseg, loop_at = -1;

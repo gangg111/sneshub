@@ -31,7 +31,8 @@ object ArtGen {
         NativeBridge.nativeSetOption("snes9x_blargg", "disabled")
         NativeBridge.nativeDetectGame(rom)
         val shotAt = recipe.getInt("shot")
-        val shot = run(rom, "0:1", listOf(shotAt)).firstOrNull() ?: return null
+        // "shotScript": buttons before the title shot, for a game that only shows it after START
+        val shot = run(rom, recipe.optString("shotScript", "0:1"), listOf(shotAt)).firstOrNull() ?: return null
         val out = JSONObject().put("shot", dataUri("png", png(shot)))
         recipe.optJSONArray("logo")?.let { r ->
             out.put("logo", dataUri("png", png(logo(shot, IntArray(4) { r.getInt(it) },

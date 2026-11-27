@@ -7,13 +7,16 @@
 #include <string.h>
 #include "gbcplayer.h"
 #include "game.h"
-int nestest_b_reads;
+static uint32_t pxhash(const uint32_t* p) { uint32_t h = 2166136261u; for (int i = 0; i < GBC_SCREEN_PIXELS; i += 3) h = (h ^ p[i]) * 16777619u; return h; }
 static uint32_t rnd_pad(void) {
   uint32_t b = 0; int d = rand() % 10;
   if (d < 5) b |= GBC_BUTTON_RIGHT; else if (d < 7) b |= GBC_BUTTON_LEFT;
   if (rand() % 3 == 0) b |= GBC_BUTTON_UP; else if (rand() % 4 == 0) b |= GBC_BUTTON_DOWN;
   if (rand() % 2) b |= GBC_BUTTON_B;
   if (rand() % 3 == 0) b |= GBC_BUTTON_A;
+  if (rand() % 4 == 0) b |= GBC_BUTTON_Y;
+  if (rand() % 6 == 0) b |= GBC_BUTTON_X;
+  if (rand() % 8 == 0) b |= rand() % 2 ? GBC_BUTTON_L : GBC_BUTTON_R;
   if (rand() % 90 == 0) b |= GBC_BUTTON_START;
   return b;
 }
@@ -34,7 +37,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 3000; ++i) {
       if (i % 8 == 0) { b1 = rnd_pad(); b2 = rnd_pad(); }
       gbc_set_buttons(e, b1); gbc_set_buttons2(e, b2); gbc_run_frame(e, px, pcm, 4096);
-      fprintf(o, "%x %x %08x\n", b1, b2, gbc_ram_hash(e));
+      fprintf(o, "%x %x %08x %08x\n", b1, b2, gbc_ram_hash(e), pxhash(px));
     }
     fclose(o);
   } else {
@@ -43,13 +46,14 @@ int main(int argc, char** argv) {
     snprintf(p, sizeof p, "%s/s.st", dir); FILE* q = fopen(p, "rb"); fread(st, 1, sz, q); fclose(q);
     if (!gbc_state_load(e, st, sz)) { puts("load failed"); return 1; }
     snprintf(p, sizeof p, "%s/log.txt", dir); q = fopen(p, "r");
-    unsigned b1, b2, h; int i = 0, bad = 0, first = -1;
-    while (fscanf(q, "%x %x %x", &b1, &b2, &h) == 3) {
+    unsigned b1, b2, h, ph; int i = 0, bad = 0, first = -1, pbad = 0, pfirst = -1;
+    while (fscanf(q, "%x %x %x %x", &b1, &b2, &h, &ph) == 4) {
       gbc_set_buttons(e, b1); gbc_set_buttons2(e, b2); gbc_run_frame(e, px, pcm, 4096);
       if (gbc_ram_hash(e) != h) { if (first < 0) first = i; ++bad; }
+      if (pxhash(px) != ph) { if (pfirst < 0) pfirst = i; ++pbad; }
       ++i;
     }
-    printf("%-14s frames %d, differing %d, first at %d\n", hub_game() ? hub_game()->id : "?", i, bad, first);
+    printf("%-14s frames %d, RAM differing %d (first at %d), picture differing %d (first at %d)\n", hub_game() ? hub_game()->id : "?", i, bad, first, pbad, pfirst);
   }
   return 0;
 }

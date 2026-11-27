@@ -100,8 +100,17 @@ build_test() {   # host tools (same arch as the phone): the core + one game plug
   done
   echo "built $HERE/snestest"
 }
+build_tools() {   # host tools with the hub's module table (as the app picks games)
+  hub_sources
+  clang++ -O2 -c -I"$S9X" -I"$S9X/apu" -I"$S9X/libretro" -I"$S9X/libretro/libretro-common/include" -D__LIBRETRO__ -DSKIP_STDIO_REDEFINES -o "$HERE/.glue_host.o" "$CPP/snes_glue.cpp"
+  for t in sx fuzz nettest artgen; do
+    clang -O2 -DGBC_HOST_TEST -DNES_HUB "${INC[@]}" -o "$HERE/$t" "$HERE/$t.c" "$CPP/snes_core.c" "$HERE/.hub/hub_games.c" "$HERE"/.hub/*.o "$HERE/.glue_host.o" \
+      -Wl,--whole-archive "$HERE/libsnes9x.a" -Wl,--no-whole-archive -lc++_shared -lm
+  done
+  echo "built $HERE/{sx,fuzz,nettest,artgen}"
+}
 case "${1:-all}" in
   all) core; build_so; build_test ;;
-  so) build_so ;; test) build_test ;;
-  *) echo "usage: $0 [all|so|test]" >&2; exit 2 ;;
+  so) build_so ;; test) build_test ;; tools) build_tools ;;
+  *) echo "usage: $0 [all|so|test|tools]" >&2; exit 2 ;;
 esac
