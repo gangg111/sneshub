@@ -1,0 +1,32 @@
+diff --git a/controls.cpp b/controls.cpp
+index a5b6ad2..d9d597b 100644
+--- a/controls.cpp
++++ b/controls.cpp
+@@ -63,6 +63,7 @@ using namespace	std;
+ #define FLAG_IOBIT(n)			((n) ? (FLAG_IOBIT1) : (FLAG_IOBIT0))
+ 
+ bool8	pad_read = 0, pad_read_last = 0;
++unsigned	s9x_joy_reads;   /* SNES Hub: counts $4016/$4017 and $4218-$421F reads */
+ uint8	read_idx[2 /* ports */][2 /* per port */];
+ 
+ struct exemulti
+@@ -1276,6 +1277,7 @@ static inline uint8 IncreaseReadIdxPost(uint8 &var)
+ 
+ uint8 S9xReadJOYSERn (int n)
+ {
++	s9x_joy_reads++;
+ 	int	i, j, r;
+ 
+ 	if (n > 1)
+diff --git a/ppu.cpp b/ppu.cpp
+index c51b92b..db9ac2c 100644
+--- a/ppu.cpp
++++ b/ppu.cpp
+@@ -1711,6 +1711,7 @@ uint8 S9xGetCPU (uint16 Address)
+ 			case 0x421d: // JOY3H
+ 			case 0x421e: // JOY4L
+ 			case 0x421f: // JOY4H
++				{ extern unsigned s9x_joy_reads; s9x_joy_reads++; }   /* SNES Hub: lag frames = frames without a pad read */
+ 			#ifdef SNES_JOY_READ_CALLBACKS
+ 				extern bool8 pad_read;
+ 				if (Memory.FillRAM[0x4200] & 1)
