@@ -26,4 +26,10 @@ window.NESHUB_CATALOG = {
     controls: { pl: "Krzyżak ruch, B skok, X/Y kopnięcie, L/R zryw (funkcje przycisków zmienisz w opcjach gry). START pauza.",
                 en: "D-pad moves, B jumps, X/Y drop kick, L/R dash (the game's options remap the buttons). START pauses." },
     tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives"] },
+  addams: { title: "The Addams Family", year: 1992, by: "Ocean", shell: "#4a3b5c", labelBg: "#000000",
+    desc: { pl: "Gomez Addams szuka porwanych członków rodziny w ogromnej posiadłości: od Hall of Stairs, przez stare drzewo, po podziemia. Pokoi i przejść jest mnóstwo, a hasła pozwalają wrócić do zdobytych postępów.",
+            en: "Gomez Addams searches the huge family mansion for his kidnapped relatives: from the Hall of Stairs and the old tree down to the underground. There are lots of rooms and passages, and passwords bring back the progress made." },
+    controls: { pl: "Krzyżak ruch, B skok. START pauza.",
+                en: "D-pad moves, B jumps. START pauses." },
+    tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives"] },
 };
