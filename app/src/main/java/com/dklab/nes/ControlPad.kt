@@ -216,10 +216,10 @@ class GroupTf(var dx: Float = 0f, var dy: Float = 0f, var scale: Float = 1f)
 object PadGeometry {
     /** Shoulder arcs around the face plate, canvas degrees (0 = right, 90 = down):
      *  L on the left of the plate, R over it, towards its left (the screen edge is right). */
-    const val L_FROM = 148f
-    const val L_SWEEP = 64f
-    const val R_FROM = -128f
-    const val R_SWEEP = 70f
+    const val L_FROM = 160f
+    const val L_SWEEP = 40f
+    const val R_FROM = -113f
+    const val R_SWEEP = 40f
 
 
     /**
@@ -349,7 +349,7 @@ object PadGeometry {
         val xCx = pairCx; val xCy = pairCy - spread
         val yCx = pairCx - spread; val yCy = pairCy
         // shoulders: arcs around the plate (radius spread + 1.25 r), a small gap off it
-        val arcW = faceRadius * 0.9f
+        val arcW = faceRadius * 1.3f
         val arcR = spread + faceRadius * 1.25f + faceRadius * 0.35f + arcW / 2
 
         // START/SELECT go in the free band between the two thumb clusters, so they can
