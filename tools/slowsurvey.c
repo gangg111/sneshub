@@ -30,7 +30,10 @@ int main(int argc, char** argv) {
   if (getenv("LOAD") && *getenv("LOAD")) { size_t z = gbc_state_size(); uint8_t* b = malloc(z); FILE* q = fopen(getenv("LOAD"), "rb"); if (!q || fread(b, 1, z, q) != z || !gbc_state_load(e, b, z)) { puts("load failed"); return 1; } fclose(q); }
   if (getenv("MODS")) { char m[256]; snprintf(m, sizeof m, "%s", getenv("MODS")); char* sv;
     for (char* k = strtok_r(m, ",", &sv); k; k = strtok_r(0, ",", &sv)) { int i = gbc_mod_find(k); if (i >= 0) gbc_mod_set(i, 1); } }
-  unsigned lo = 0, hi = 0; int wait = getenv("WAIT") && sscanf(getenv("WAIT"), "%x-%x", &lo, &hi) == 2;
+  /* WAIT=lo-hi[,lo-hi...]: the game's idle loop(s) */
+  unsigned lo[8], hi[8]; int nw = 0;
+  if (getenv("WAIT")) for (const char* w = getenv("WAIT"); nw < 8 && sscanf(w, "%x-%x", &lo[nw], &hi[nw]) == 2; ++nw) { w = strchr(w, ','); if (!w) { ++nw; break; } ++w; }
+  int wait = nw > 0;
   static uint32_t px[GBC_SCREEN_PIXELS]; static int16_t pcm[8192];
   long late = 0, runs = 0, run = 0, pics = 0; uint32_t held = 0; int hold = 0;
   for (long fr = 0; fr < frames; ++fr) {
@@ -50,12 +53,13 @@ int main(int argc, char** argv) {
     if (i == nh && nh < 65536) hits[nh++].pc = pc;
     if (i < nh) hits[i].n++;
     if (wait) {
-      if (pc < lo || pc > hi) { late++; if (run++ == 0) { runs++; if (getenv("OUT") && pics < 8) { char p[512]; snprintf(p, sizeof p, "%s/late_%ld_%06X.ppm", getenv("OUT"), fr, pc); ppm(p, px); pics++; } } }
+      int idle = 0; for (int k = 0; k < nw; ++k) idle |= pc >= lo[k] && pc <= hi[k];
+      if (!idle) { late++; if (run++ == 0) { runs++; if (getenv("OUT") && pics < 8) { char p[512]; snprintf(p, sizeof p, "%s/late_%ld_%06X.ppm", getenv("OUT"), fr, pc); ppm(p, px); pics++; } } }
       else run = 0;
     }
   }
   qsort(hits, nh, sizeof hits[0], cmph);
   for (int i = 0; i < nh && i < 12; ++i) printf("%06X %6.2f%%\n", hits[i].pc, 100.0 * hits[i].n / frames);
-  if (wait) printf("frames ending outside %06X-%06X: %ld of %ld (%.2f%%), in %ld runs\n", lo, hi, late, frames, 100.0 * late / frames, runs);
+  if (wait) printf("frames ending outside the idle loop%s: %ld of %ld (%.2f%%), in %ld runs\n", nw > 1 ? "s" : "", late, frames, 100.0 * late / frames, runs);
   return 0;
 }

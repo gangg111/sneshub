@@ -8,4 +8,10 @@ window.NESHUB_CATALOG = {
     controls: { pl: "Krzyżak ruch (w dół kucanie, w górę wspinanie), B skok, A rzut jabłkiem. START pauza.",
                 en: "D-pad moves (down crouches, up climbs), B jumps, A throws an apple. START pauses." },
     tags: ["noSlowdown"], mods: ["lives", "apples", "invincible", "infiniteLives", "infiniteApples"] },
+  alien3: { title: "Alien 3", year: 1993, by: "Acclaim / Probe", shell: "#4a4d52", labelBg: "#000000",
+    desc: { pl: "Ripley rozbija się na Fiorinie 161, więziennej planecie pełnej obcych. W misjach trzeba ratować więźniów, naprawiać instalacje i palić jaja, przemierzając korytarze, szyby wentylacyjne i rury z karabinem pulsacyjnym, granatnikiem i miotaczem ognia. Na terminalach czeka mapa i zadania.",
+            en: "Ripley crash-lands on Fiorina 161, a prison planet crawling with aliens. The missions are to rescue prisoners, repair the machinery and burn the eggs, through corridors, air ducts and pipes, with a pulse rifle, a grenade launcher and a flame thrower. The terminals hold the map and the orders." },
+    controls: { pl: "Krzyżak ruch, A strzał, B skok, X zmiana broni, L/R i Y przegląd broni na pasku, SELECT mapa. START pauza.",
+                en: "D-pad moves, A fires, B jumps, X switches weapon, L/R and Y page through the weapons on the bar, SELECT shows the map. START pauses." },
+    tags: ["noSlowdown"], mods: ["energy", "invincible", "infiniteAmmo"] },
 };
