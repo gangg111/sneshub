@@ -68,3 +68,4 @@ tools/snestest
 tools/libsnes9x.a
 tools/padout/
 tools/sx
+tools/slowsurvey

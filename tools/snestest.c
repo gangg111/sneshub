@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+static double now_ms(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+static double ft[200000];
+static int cmpd(const void* a, const void* b) { double x = *(const double*)a, y = *(const double*)b; return x < y ? -1 : x > y; }
 #include "gbcplayer.h"
 static uint32_t px[GBC_SCREEN_PIXELS], wide[GBC_WIDE_MAX * GBC_SCREEN_HEIGHT]; static int16_t pcm[8192];
 int gbc_rewind_depth(GbcEmu* e, size_t* bytes);
@@ -22,13 +26,21 @@ int main(int argc, char** argv) {
   for (long fr = 0; fr < frames; fr++) {
     for (const char* s = script; *s; ) { long at = strtol(s, (char**)&s, 10); if (*s++ != ':') break; uint32_t m = strtoul(s, (char**)&s, 16); if (at == fr) b = m; if (*s == ',') s++; }
     gbc_set_buttons(e, b);
+    double t0 = now_ms();
     int got = gbc_run_frame(e, px, pcm, 4096);
+    if (fr < 200000) ft[fr] = now_ms() - t0;
     if (fr < 100000) hashes[fr] = gbc_ram_hash(e);
     if (fr > 10) { pcm_total += got; if (got < pmin) pmin = got; if (got > pmax) pmax = got; }
     if (every && fr % every == every - 1) {
       char p[600]; snprintf(p, sizeof p, "%s/frame_%05ld.ppm", argv[3], fr + 1); ppm(p, px, 256);
       unsigned w = gbc_wide_frame(e, wide); if (w) { snprintf(p, sizeof p, "%s/wide_%05ld.ppm", argv[3], fr + 1); ppm(p, wide, w); }
     }
+  }
+  if (getenv("TIMING")) {   /* per-frame time of gbc_run_frame (emulation + rewind history) */
+    long m = frames < 200000 ? frames : 200000; double sum = 0, worst = 0; long over8 = 0;
+    for (long i = 0; i < m; i++) { sum += ft[i]; if (ft[i] > worst) worst = ft[i]; if (ft[i] > 8) over8++; }
+    qsort(ft, m, sizeof ft[0], cmpd);
+    printf("frame time: mean %.2f ms, median %.2f, p99 %.2f, p99.9 %.2f, worst %.2f, >8 ms %ld of %ld\n", sum / m, ft[m / 2], ft[m * 99 / 100], ft[m * 999 / 1000], worst, over8, m);
   }
   if (getenv("REWIND")) {   /* REWIND=steps: step back, then name the frame whose RAM matches */
     size_t bytes; int depth = gbc_rewind_depth(e, &bytes);

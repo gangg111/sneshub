@@ -16,6 +16,7 @@
  * Lives: DEC $0364 at $81DC67 (hearts gone) and $81E837 (falling off) -> LDA.
  * Apples: the throw at $81CE4C ends in STA $0369 at $81CE5C -> LDA.
  * LoROM, no bank switching: the codes always hit their own bytes.
+ * Slowdown: see game_options.
  */
 #include <string.h>
 #include "game.h"
@@ -23,7 +24,11 @@
 static const GameBankCrc sig_banks[] = {{0, 0x7f8c4324u}, {1, 0xbd25ec17u}, {2, 0x88563423u}};
 const GameSig game_sig = {1280, sig_banks, 3};
 
+/* The game slows down now and then on the console too (enemies + apples on screen):
+ * tools/slowsurvey (frames ending outside the idle loop $81BC6D-$81BC8F, NMI $00FFA4
+ * looked through) 0.81% of frames in 46 short runs; "light" 0.26%, "compatible" 0. */
 const GameOption game_options[] = {
+    {"snes9x_overclock_cycles", "compatible"},
     {0, 0},
 };
 
