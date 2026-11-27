@@ -20,4 +20,10 @@ window.NESHUB_CATALOG = {
     controls: { pl: "Krzyżak ruch, Y strzał (długi ogień przegrzewa broń), X granat, B skok, SELECT ekran misji. START pauza.",
                 en: "D-pad moves, Y fires (long bursts overheat the gun), X throws a grenade, B jumps, SELECT shows the mission screen. START pauses." },
     tags: ["noSlowdown"], mods: ["lives", "grenades", "invincible", "infiniteLives", "infiniteGrenades", "noOverheat"] },
+  tinytoon: { title: "Tiny Toon Adventures: Buster Busts Loose!", year: 1993, by: "Konami", shell: "#3b7fd4", labelBg: "#000000",
+    desc: { pl: "Buster Bunny biega po Akme Looniversity, Dzikim Zachodzie i innych planach filmowych, a Babs i reszta paczki podsuwają mu kolejne zadania. Ma kopnięcie z wyskoku i zryw z rozbiegu, a po drodze zbiera gwiazdki.",
+            en: "Buster Bunny runs through Acme Looniversity, the Wild West and other film sets, with Babs and the gang handing him the next job. He has a drop kick and a running dash, and collects stars on the way." },
+    controls: { pl: "Krzyżak ruch, B skok, X/Y kopnięcie, L/R zryw (funkcje przycisków zmienisz w opcjach gry). START pauza.",
+                en: "D-pad moves, B jumps, X/Y drop kick, L/R dash (the game's options remap the buttons). START pauses." },
+    tags: ["noSlowdown"], mods: ["lives", "invincible", "infiniteLives"] },
 };
