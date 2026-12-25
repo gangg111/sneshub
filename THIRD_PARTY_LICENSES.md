@@ -1,10 +1,19 @@
 # Third-party code and assets
 
-## FCEUmm (libretro) — NES emulator core
+## Snes9x (libretro): SNES emulator core
 
-`libgbcplayer.so` statically links FCEUmm (https://github.com/libretro/libretro-fceumm),
-licensed under the GNU General Public License v2.0. Source used for the build: `~/fceumm-src`
-(plus a 5-line local patch in `src/input.c` counting joypad reads for the FPS/slowdown meter).
+`libgbcplayer.so` statically links Snes9x (https://github.com/libretro/snes9x, commit 204ea1c),
+free for personal, NON-COMMERCIAL use. The full licence with the list of authors is in
+[licenses/snes9x.txt](licenses/snes9x.txt). Local change: `tools/snes9x-joyreads.patch`
+(counts joypad reads for the FPS/slowdown meter).
+
+## NTSC filter
+snes_ntsc 0.2.2, Copyright (C) 2006-2007 Shay Green (Blargg), LGPL 2.1 or later; part of the
+Snes9x sources above.
+
+## libc++
+`libc++_shared.so` is LLVM's C++ runtime: Apache License 2.0 with LLVM Exceptions
+(https://libcxx.llvm.org).
 
 ## On-screen controller artwork
 
@@ -15,10 +24,6 @@ owner of this project.
 `app/src/main/java/com/dklab/nes/CrtShader.kt` ports Timothy Lottes' "CRT styled scan-line
 shader" from libretro/glsl-shaders (`crt/shaders/crt-lottes.glsl`), released by its author
 into the PUBLIC DOMAIN.
-
-## NTSC filter and palettes
-Blargg's nes_ntsc (LGPL 2.1) and the colour palettes (FirebrandX, Sony CXA2025AS, NESCAP,
-Wavebeam, ...) are part of FCEUmm (GPL v2), see above.
 
 ## TV bezel
 `app/src/main/assets/bezels/tv.png`: made for this project by its owner (generated with Gemini),
