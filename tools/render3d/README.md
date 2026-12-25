@@ -11,3 +11,8 @@ Since 0.10.0 (these insert scripts, too, ran once, on menu.html 0.9.0):
 - cartridge: `gmsh -2 -format stl -bin -o front.stl cart_step.geo` (c.step = the CAD model, not in git), then cart.py, insert_cart.py
 - the turn: turn.py = console.py plus a list of angles (22 degrees in full quality, 14 steps in between at 60 %), then insert_turn.py
 - NES Hub's cartridge: sldprt2json.py reads the mesh out of a SolidWorks part (its Contents/DisplayLists stream, raw deflate), then cart_nes.py
+
+## The cabinet of "All games"
+
+Same picture as in NES Hub: `blender -b --factory-startup -P cabinet.py -- cab.png 100 44`, then
+`python3 insert_cabinet.py cab.png` from the repository root (written for the menu of 0.10.5).
