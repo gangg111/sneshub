@@ -298,6 +298,7 @@ body {
    (back) and everything in front of it (front). The inserted cartridge slides between
    them, so the deck hides its lower part like a real top-loader. */
 .console-wrap { position: relative; width: min(690px, 100%, 58vh); margin-inline: auto; aspect-ratio: 1500 / 1000; z-index: 1; flex: none; }
+.console-wrap.flying { z-index: 30; }   /* the cartridge travels inside it: above the title, the chips and A */
 .console-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .console-wrap .front { z-index: 3; pointer-events: none; }
 .console-wrap .back { z-index: 1; }
@@ -309,7 +310,7 @@ body {
 #power { transition: transform .2s ease-out, filter .2s; transform-box: fill-box; }
 .console-wrap.on #power { transform: translateY(-4px); filter: brightness(1.25) drop-shadow(0 0 8px #ff3530); }
 /* the console seen from the side while it waits (class turned): frames 0-1200 of the render, i.e. 100 px above and below the svg frame */
-.console-wrap .turn { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; z-index: 3; pointer-events: none; display: none; }
+.console-wrap .turn { position: absolute; left: 0; top: -10%; width: 100%; height: 120%; z-index: 1; pointer-events: none; display: none; }   /* under the flying cartridge (2) */
 .console-wrap.turned .turn { display: block; }
 .console-wrap.turned svg { visibility: hidden; }
 .flycart { position: absolute; z-index: 2; pointer-events: none; transform-origin: 0 0; }
@@ -863,7 +864,7 @@ function launch(fromHost) {
   fly.style.setProperty("--w", r.width + "px");      // .stage sets it, and the copy is not in the stage
   fly.style.width = r.width + "px"; fly.style.height = r.height + "px"; fly.style.margin = "0";
   fly.style.left = (r.left - A.left) + "px"; fly.style.top = (r.top - A.top) + "px";
-  con.appendChild(fly); el.style.visibility = "hidden";
+  con.classList.add("flying"); con.appendChild(fly); el.style.visibility = "hidden";
   const s1 = slot.width / r.width, hs = r.height * s1;
   const conH = con.getBoundingClientRect().height;
   const frontY = slot.top, backY = frontY - conH * (50 / 1000);   // slot: back edge y 325, front edge y 375
@@ -905,7 +906,7 @@ function backToShelf() {
   const el = carts[sel];
   if (launch.fly) { launch.fly.remove(); launch.fly = null; }
   el.style.visibility = "";
-  $("console").classList.remove("on", "shake", "open"); turnTo(0, 620);
+  $("console").classList.remove("on", "shake", "open", "flying"); turnTo(0, 620);
   $("flash").classList.remove("go");
   show("shelf"); buildShelf(games[sel].id); startMusic();
 }
