@@ -6,3 +6,8 @@ and imp/ (load, m.json), and insert.py replaces the OLD drawn console, so it run
 2. blender -b --factory-startup -P console.py -- S/bl/z 100 140 closed,open; its PROJ line -> S/bl/crest.json
 3. blender -b --factory-startup -P cart.py -- S/bl/cart_f 80 150
 4. python3 insert.py   (from the repository root)
+
+Since 0.10.0 (these insert scripts, too, ran once, on menu.html 0.9.0):
+- cartridge: `gmsh -2 -format stl -bin -o front.stl cart_step.geo` (c.step = the CAD model, not in git), then cart.py, insert_cart.py
+- the turn: turn.py = console.py plus a list of angles (22 degrees in full quality, 14 steps in between at 60 %), then insert_turn.py
+- NES Hub's cartridge: sldprt2json.py reads the mesh out of a SolidWorks part (its Contents/DisplayLists stream, raw deflate), then cart_nes.py
