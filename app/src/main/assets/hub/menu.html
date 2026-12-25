@@ -931,7 +931,7 @@ function eject() {
   busy = true;
   const el = carts[sel], con = $("console");
   el.classList.remove("bob"); con.classList.remove("shake"); con.classList.add("open");
-  const T = 3050, PULL = 300, OUT = 1070, UP = 1770, FLY = 2070;   // ms: grip, bottom leaves the slot, clear of the door, door shut
+  const T = 2485, PULL = 300, OUT = 890, UP = 1430, FLY = 1730;   // ms: grip, bottom leaves the slot, clear of the door, door shut
   let fly = null, anims = [], t = 0, last = 0, raf = 0;
   const seek = () => anims.forEach(a => { a.currentTime = t; });
   const place = () => {                              // again after a change of the window's size
