@@ -16,8 +16,8 @@ android {
         applicationId = conf("appid") ?: "com.dklab.sneshub.open"
         minSdk = 29
         targetSdk = 34
-        versionCode = 22
-        versionName = "0.11.2"
+        versionCode = 23
+        versionName = "0.11.3"
         // This phone is arm64 only, and the emulator core .so is built for it alone.
         ndk { abiFilters += listOf("arm64-v8a") }
     }
